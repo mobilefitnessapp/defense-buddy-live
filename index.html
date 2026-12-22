@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defense Buddy: Robot Motion Demo</title>
+<meta name="description" content="Devin's filmed martial-arts moves, performed by a humanoid robot in simulation. Real numbers from the Defense Buddy motion library.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --bg:#0b0d11; --bg2:#11151b; --card:#151a22; --line:#232a35; --ink:#eef2f7; --mute:#9aa6b6; --dim:#6b7686;
+  --acc:#4fd1c5; --acc2:#7aa7ff; --warn:#f2b45a; --ok:#5fd08a; --sim:#b69cff;
+  --r:14px; --maxw:1180px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+body{line-height:1.5;font-size:16px}
+a{color:var(--acc2)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:rgba(11,13,17,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.brand{font-weight:800;letter-spacing:.02em;font-size:17px;white-space:nowrap}
+.brand span{color:var(--acc)}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #3a2f5c;background:#1b1530;color:#d9ccff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--sim);box-shadow:0 0 0 3px rgba(182,156,255,.2);display:inline-block}
+@media (max-width:520px){.pill .long{display:none}}
+/* hero */
+.hero{padding:26px 0 28px;background:radial-gradient(1200px 500px at 70% -10%,rgba(79,209,197,.10),transparent 60%),radial-gradient(900px 400px at 0% 0%,rgba(122,167,255,.08),transparent 60%)}
+h1{font-size:clamp(28px,3.8vw,44px);line-height:1.08;margin:0 0 10px;letter-spacing:-.02em;font-weight:800}
+.hero h1{text-align:center}
+.lede{color:var(--mute);font-size:clamp(16px,1.6vw,18px);max-width:820px;margin:0 auto 18px;text-align:center}
+@media (max-width:600px){.hero h1,.lede{text-align:left}}
+.lede b{color:var(--ink);font-weight:600}
+.stage{max-width:min(100%,calc((100vh - 300px) * 2));min-width:min(100%,560px);margin:0 auto;background:#000;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.hero-video{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#111}
+.hero-bar,.legend{max-width:min(100%,max(560px,calc((100vh - 300px) * 2)));margin-left:auto;margin-right:auto}
+.hero-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.tab{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04211e;font-weight:700}
+.tab:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.spacer{flex:1}
+.btn{appearance:none;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:10px;padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.btn:hover{color:var(--ink);border-color:#3a4555}
+.caption{color:var(--mute);font-size:14px;margin:12px 0 0}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.legend div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute)}
+.legend b{color:var(--ink);display:block;font-size:15px}
+@media (max-width:600px){.legend{grid-template-columns:1fr}}
+/* sections */
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(22px,2.8vw,32px);margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 24px;max-width:760px}
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:900px){.nums{grid-template-columns:repeat(2,1fr)}}
+.num{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px}
+.num .v{font-size:clamp(30px,3.6vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.num .v small{font-size:.5em;color:var(--mute);font-weight:600}
+.num .l{color:var(--ink);font-weight:600;margin-top:6px}
+.num .d{color:var(--mute);font-size:13.5px;margin-top:4px}
+.num.ok .v{color:var(--ok)} .num.part .v{color:var(--warn)}
+.bar{height:6px;border-radius:6px;background:#242c38;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:currentColor}
+.stamp{color:var(--dim);font-size:13px;margin-top:14px}
+.trend{margin-top:18px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.trend h3{font-size:15px;margin:0 0 2px}
+.trend p{margin:0 0 8px;color:var(--mute);font-size:13.5px}
+.trend svg{width:100%;height:120px;display:block}
+/* gallery */
+.player{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.player{grid-template-columns:1fr 1fr;gap:8px}}
+.pane{position:relative;background:#06080b;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;aspect-ratio:1/1}
+.pane video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.pane canvas{width:100%!important;height:100%!important;display:block;touch-action:pan-y;cursor:grab}
+.tag{position:absolute;left:10px;top:10px;z-index:2;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
+.tag.sim{background:rgba(40,26,80,.78);border-color:#5b47a0;color:#e4dbff}
+@media (max-width:600px){.tag{font-size:10.5px;padding:2px 7px;left:6px;top:6px}.hint{display:none}}
+.hint{position:absolute;right:10px;bottom:10px;z-index:2;color:#8a95a6;font-size:12px;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:14px}
+.now{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 8px}
+.now h3{margin:0;font-size:20px}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.check i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.check.ok i{background:var(--ok)} .check.part i{background:var(--warn)}
+.cats{margin-top:18px}
+.cat h4{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.chip{appearance:none;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;font:inherit}
+.chip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 25%;background:#0f1319;opacity:.9}
+.chip span{display:block;padding:8px 10px;font-size:13.5px;line-height:1.3}
+.chip[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.chip:hover img{opacity:1}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+@media (max-width:760px){.road{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;position:relative}
+.step .st{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:10px}
+.step.done .st{background:rgba(95,208,138,.14);color:var(--ok)}
+.step.live .st{background:rgba(182,156,255,.16);color:#d6c8ff}
+.step.next .st{background:rgba(242,180,90,.14);color:var(--warn)}
+.step h3{margin:0 0 6px;font-size:19px}
+.step p{margin:0;color:var(--mute);font-size:14.5px}
+.step.next{border-style:dashed}
+/* charter */
+.charter{background:linear-gradient(135deg,#0f2622,#101a2a);border:1px solid #1f4a43;border-radius:18px;padding:28px;display:flex;gap:20px;align-items:flex-start}
+.charter svg{flex:none}
+.charter h2{margin-bottom:8px}
+.charter p.big{font-size:clamp(18px,2.2vw,23px);line-height:1.4;margin:0 0 10px;font-weight:600}
+.charter p{color:#b9c8d0;margin:0}
+@media (max-width:600px){.charter{flex-direction:column;padding:22px}}
+footer{padding:36px 0 60px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
+footer p{margin:0 0 8px;max-width:820px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">DEFENSE <span>BUDDY</span></div>
+    <div class="pill" title="Every robot on this page is a computer simulation. No physical robot has been built or tested yet."><i></i>Simulation demo<span class="long">&nbsp;· no physical robot yet</span></div>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <h1>Devin moves. A simulated robot follows.</h1>
+    <p class="lede">On the left is <b>Devin's own filmed martial-arts move</b>. On the right, <b>a humanoid robot performs the same motion in simulation</b>, checked against the robot model's joint-angle and motor-speed limits. No physical robot has been built or tested yet; that is the next step.</p>
+    <div class="stage">
+      <video id="heroVid" class="hero-video" muted playsinline autoplay loop preload="metadata" aria-label="Side-by-side: Devin's filmed move and the robot doing the same motion in simulation"></video>
+    </div>
+    <div class="hero-bar" id="heroTabs" role="group" aria-label="Choose a comparison"></div>
+    <div class="legend">
+      <div><b>Left: Devin, filmed</b>The original video, with the tracked body skeleton drawn on top.</div>
+      <div><b>Right: robot, in simulation</b>The same motion on a computer model of a humanoid robot. Nothing on this page is a real robot.</div>
+    </div>
+  </div>
+</div>
+
+<section id="numbers">
+  <div class="wrap">
+    <h2>Where the motion library stands today</h2>
+    <p class="sub">Every number below is computed from the current results each time this page is rebuilt.</p>
+    <div class="nums" id="nums"></div>
+    <div class="trend" id="trend" hidden>
+      <h3>Progress: moves within the motor speed limits</h3>
+      <p id="trendTxt"></p>
+      <svg id="trendSvg" viewBox="0 0 600 120" preserveAspectRatio="none" role="img"></svg>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="wrap">
+    <h2>Pick a move, watch them side by side</h2>
+    <p class="sub">Each move below was filmed by Devin. The robot on the right plays the same motion live in your browser, in simulation. Drag the robot to turn it.</p>
+    <div class="player">
+      <div class="pane"><span class="tag">DEVIN · FILMED</span><video id="gVid" muted playsinline loop preload="none"></video></div>
+      <div class="pane" id="gRobot"><span class="tag sim">ROBOT · SIMULATION</span><div class="loading" id="gLoad">Loading robot…</div><span class="hint">drag to turn</span></div>
+    </div>
+    <div class="now">
+      <h3 id="gTitle">&nbsp;</h3>
+      <span class="check" id="gSpeed" hidden></span>
+      <span class="check" id="gAngle" hidden></span>
+      <span class="spacer"></span>
+      <button class="btn" id="gSlow" aria-pressed="false">Slow motion</button>
+      <button class="btn" id="gReset">Reset view</button>
+    </div>
+    <div class="cats" id="cats"></div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <h2>From Devin's movement to a home robot</h2>
+    <p class="sub">Three stages. The first two are working today. The third is what this raise pays for.</p>
+    <div class="road">
+      <div class="step done"><span class="st">Done</span><h3>1. Capture</h3><p>Devin films martial-arts moves on an ordinary camera. Software tracks the body in every frame.</p></div>
+      <div class="step live"><span class="st">Live · shown here</span><h3>2. Simulation</h3><p>Each move is turned into robot motion and checked in simulation against the robot's joint and motor-speed limits.</p></div>
+      <div class="step next"><span class="st">Next · funded by this raise</span><h3>3. Physical robot</h3><p>Test the motions on a real humanoid robot, starting with protective blocks and stances. No physical robot has been tested yet.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="charter">
+  <div class="wrap">
+    <div class="charter">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#4fd1c5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div>
+        <h2>Our non-harm charter</h2>
+        <p class="big">Defense Buddy robots protect by getting in the way: they warn and block, and never strike a person.</p>
+        <p>That is why this page shows blocks, stances, kicks, punches in the air and forms, and leaves out any move that strikes, throws or takes down a person.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>About the robot:</b> every robot on this page is a computer simulation of a commercially available humanoid robot. Defense Buddy has not yet built or tested a physical robot; that is the next stage.</p>
+    <p><b>About the numbers:</b> "within limits" means the simulated motion stays inside the robot model's joint-angle and motor-speed ranges. It is a computer check, not a test on hardware.</p>
+    <p id="foot-stamp"></p>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
